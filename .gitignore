@@ -1,0 +1,27 @@
+.DS_Store
+.env
+.env.*
+!.env.example
+node_modules/
+bun.lockb
+dist/
+build/
+coverage/
+.turbo/
+.vite/
+.cache/
+*.log
+
+# Prisma
+packages/database/src/generated/
+
+# Android
+apps/tv-android/.gradle/
+apps/tv-android/local.properties
+apps/tv-android/mediagrid.properties
+apps/tv-android/app/build/
+apps/tv-android/build/
+
+# IDE
+.idea/
+.vscode/

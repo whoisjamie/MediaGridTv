@@ -1,0 +1,37 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "useDefineForClassFields": true,
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "allowJs": false,
+    "skipLibCheck": true,
+    "esModuleInterop": true,
+    "allowSyntheticDefaultImports": true,
+    "strict": true,
+    "ignoreDeprecations": "6.0",
+    "forceConsistentCasingInFileNames": true,
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "baseUrl": ".",
+    "paths": {
+      "@mediagrid/analytics-events": ["packages/analytics-events/src/index.ts"],
+      "@mediagrid/api-contracts": ["packages/api-contracts/src/index.ts"],
+      "@mediagrid/backend-core": ["packages/backend-core/src/index.ts"],
+      "@mediagrid/command-contracts": ["packages/command-contracts/src/index.ts"],
+      "@mediagrid/configuration": ["packages/configuration/src/index.ts"],
+      "@mediagrid/database": ["packages/database/src/index.ts"],
+      "@mediagrid/domain-types": ["packages/domain-types/src/index.ts"],
+      "@mediagrid/localization": ["packages/localization/src/index.ts"],
+      "@mediagrid/media-contracts": ["packages/media-contracts/src/index.ts"],
+      "@mediagrid/observability": ["packages/observability/src/index.ts"],
+      "@mediagrid/storage": ["packages/storage/src/index.ts"],
+      "@mediagrid/testing": ["packages/testing/src/index.ts"],
+      "@mediagrid/tv-web-core": ["packages/tv-web-core/src/index.ts"],
+      "@mediagrid/validation": ["packages/validation/src/index.ts"]
+    },
+    "resolveJsonModule": true,
+    "isolatedModules": true,
+    "noEmit": true,
+    "types": ["bun"]
+  }
+}

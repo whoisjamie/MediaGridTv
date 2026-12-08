@@ -1,0 +1,35 @@
+{
+  "name": "@mediagrid/backend-api",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "bun --watch src/server.ts",
+    "start": "bun src/server.ts",
+    "build": "node ../../node_modules/typescript/bin/tsc -p tsconfig.json",
+    "typecheck": "node ../../node_modules/typescript/bin/tsc -p tsconfig.json",
+    "test": "node ../../node_modules/vitest/vitest.mjs run",
+    "test:integration": "node ../../node_modules/vitest/vitest.mjs run --config vitest.integration.config.ts --passWithNoTests",
+    "test:db:integration": "bun ../../scripts/run-backend-db-integration.mjs"
+  },
+  "dependencies": {
+    "@mediagrid/api-contracts": "workspace:*",
+    "@mediagrid/backend-core": "workspace:*",
+    "@mediagrid/command-contracts": "workspace:*",
+    "@mediagrid/configuration": "workspace:*",
+    "@mediagrid/database": "workspace:*",
+    "@mediagrid/media-contracts": "workspace:*",
+    "@mediagrid/storage": "workspace:*",
+    "@fastify/cors": "latest",
+    "@fastify/rate-limit": "latest",
+    "@fastify/swagger": "latest",
+    "@fastify/swagger-ui": "latest",
+    "@fastify/websocket": "latest",
+    "@sinclair/typebox": "latest",
+    "bcryptjs": "latest",
+    "bullmq": "latest",
+    "fastify": "latest",
+    "ioredis": "latest",
+    "jose": "latest"
+  }
+}

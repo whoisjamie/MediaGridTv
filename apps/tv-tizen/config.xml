@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<widget xmlns="http://www.w3.org/ns/widgets"
+  xmlns:tizen="http://tizen.org/ns/widgets"
+  id="uz.mediagrid.tv.tizen"
+  version="0.0.1"
+  viewmodes="maximized">
+  <tizen:application id="uz.mediagrid.tv.tizen" package="uz.mediagrid.tv" required_version="6.0" />
+  <content src="index.html" />
+  <name>MediaGrid Tizen</name>
+  <description>MediaGrid Samsung Tizen scaffold. Physical-device compatibility is untested.</description>
+  <tizen:profile name="tv-samsung" />
+  <tizen:privilege name="http://tizen.org/privilege/internet" />
+</widget>

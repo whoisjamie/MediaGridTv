@@ -1,0 +1,10 @@
+{
+  "id": "uz.mediagrid.tv.webos",
+  "version": "0.0.1",
+  "vendor": "MediaGrid",
+  "type": "web",
+  "main": "index.html",
+  "title": "MediaGrid webOS",
+  "icon": "icon.png",
+  "largeIcon": "largeIcon.png"
+}

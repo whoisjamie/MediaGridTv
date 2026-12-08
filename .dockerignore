@@ -1,0 +1,48 @@
+# Git
+.git
+.gitignore
+.gitattributes
+
+# Environment files
+.env
+.env.*
+!.env.example
+
+# Node/Bun
+# bun.lock is intentionally NOT ignored — Dockerfiles COPY it for --frozen-lockfile installs
+node_modules
+package-lock.json
+yarn.lock
+
+# Build output
+dist
+build
+.turbo
+.vite
+.cache
+
+# Coverage
+coverage
+
+# IDE
+.idea
+.vscode
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+npm-debug.log*
+
+# Android (won't be in Docker images but excluded for root context)
+*.apk
+*.aab
+*.keystore
+
+# Prisma generated (generated at build time in the container)
+packages/database/src/generated
+packages/database/prisma/migrations/*/migration_lock.toml

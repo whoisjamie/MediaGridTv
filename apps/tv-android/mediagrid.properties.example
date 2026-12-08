@@ -1,0 +1,16 @@
+# MediaGrid TV build configuration.
+#
+# Copy this file to mediagrid.properties (same directory) and fill in real values.
+# mediagrid.properties is gitignored — never commit the bootstrap secret.
+#
+# Resolution order at build time: -P Gradle property > this file > built-in default.
+# With this file in place, plain Android Studio Run builds target the real server.
+
+# Backend API origin (no trailing slash)
+mediagridApiBaseUrl=https://example.com
+
+# Device bootstrap secret (DEVICE_BOOTSTRAP_SECRET from the server .env)
+mediagridDeviceBootstrapSecret=
+
+# Product default UI language for first boot: en | ru | uz
+mediagridDefaultUiLanguage=uz

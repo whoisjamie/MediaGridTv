@@ -1,0 +1,23 @@
+{
+  "name": "@mediagrid/database",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "build": "node ../../node_modules/typescript/bin/tsc -p tsconfig.json",
+    "typecheck": "node ../../node_modules/typescript/bin/tsc -p tsconfig.json",
+    "test": "node ../../node_modules/vitest/vitest.mjs run --passWithNoTests",
+    "db:generate": "DATABASE_URL='postgresql://mediagrid:mediagrid_dev_password@localhost:5432/mediagrid?schema=public' node ../../node_modules/prisma/build/index.js generate --schema prisma/schema.prisma",
+    "db:migrate:dev": "DATABASE_URL='postgresql://mediagrid:mediagrid_dev_password@localhost:5432/mediagrid?schema=public' node ../../node_modules/prisma/build/index.js migrate dev --schema prisma/schema.prisma",
+    "db:migrate:deploy": "node ../../node_modules/prisma/build/index.js migrate deploy --schema prisma/schema.prisma"
+  },
+  "dependencies": {
+    "@prisma/client": "6.19.3"
+  },
+  "devDependencies": {
+    "prisma": "6.19.3"
+  }
+}

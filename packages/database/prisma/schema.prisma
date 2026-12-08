@@ -1,0 +1,484 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum AdminRole {
+  SUPER_ADMIN
+  CONTENT_MANAGER
+  FLEET_OPERATOR
+  ANALYST
+  SUPPORT_VIEWER
+}
+
+enum DevicePlatform {
+  ANDROID_TV
+  FIRE_TV
+  TIZEN
+  WEBOS
+}
+
+enum DeviceStatus {
+  ONLINE
+  OFFLINE
+  DISABLED
+  REVOKED
+}
+
+enum DeviceEnrollmentStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum VideoStatus {
+  UPLOADING
+  UPLOADED
+  QUEUED
+  INSPECTING
+  PROCESSING
+  VERIFYING
+  READY
+  PUBLISHED
+  EXPIRED
+  FAILED
+  ARCHIVED
+  DELETED
+}
+
+enum BroadcastTriggerSource {
+  PUBLISH
+  SCHEDULE
+  MANUAL_REPLAY
+}
+
+enum CommandStatus {
+  PENDING
+  QUEUED
+  DISPATCHED
+  RECEIVED
+  EXECUTING
+  SUCCEEDED
+  FAILED
+  EXPIRED
+  CANCELLED
+}
+
+enum ReleaseStatus {
+  DRAFT
+  PUBLISHED
+  ARCHIVED
+}
+
+model AdminUser {
+  id              String           @id @default(uuid()) @db.Uuid
+  email           String           @unique
+  username        String           @unique
+  passwordHash    String
+  role            AdminRole        @default(SUPER_ADMIN)
+  isActive        Boolean          @default(true)
+  lastLoginAt     DateTime?
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
+  sessions        AdminSession[]
+  auditLogs       AuditLog[]
+  videoSchedules  VideoSchedule[]
+  broadcastEvents BroadcastEvent[]
+  commands        DeviceCommand[]
+}
+
+model AdminSession {
+  id               String    @id @default(uuid()) @db.Uuid
+  adminUserId      String    @db.Uuid
+  refreshTokenHash String
+  ipAddress        String?
+  userAgent        String?
+  expiresAt        DateTime
+  revokedAt        DateTime?
+  createdAt        DateTime  @default(now())
+  adminUser        AdminUser @relation(fields: [adminUserId], references: [id], onDelete: Cascade)
+
+  @@index([adminUserId])
+  @@index([refreshTokenHash])
+  @@index([expiresAt])
+}
+
+model AuditLog {
+  id          String     @id @default(uuid()) @db.Uuid
+  adminUserId String?    @db.Uuid
+  action      String
+  entityType  String
+  entityId    String?
+  beforeData  Json?
+  afterData   Json?
+  ipAddress   String?
+  requestId   String?
+  createdAt   DateTime   @default(now())
+  adminUser   AdminUser? @relation(fields: [adminUserId], references: [id], onDelete: SetNull)
+
+  @@index([adminUserId])
+  @@index([entityType, entityId])
+  @@index([createdAt])
+}
+
+model Device {
+  id                         String                     @id @default(uuid()) @db.Uuid
+  deviceUuid                 String                     @unique
+  name                       String?
+  platform                   DevicePlatform
+  manufacturer               String?
+  model                      String?
+  osVersion                  String?
+  appVersion                 String?
+  appVersionCode             Int?
+  credentialVersion          Int                        @default(1)
+  credentialHash             String?
+  credentialExpiresAt        DateTime?
+  status                     DeviceStatus               @default(OFFLINE)
+  capabilities               Json?
+  remoteConfigurationVersion Int                        @default(1)
+  lastSeenAt                 DateTime?
+  registeredAt               DateTime                   @default(now())
+  revokedAt                  DateTime?
+  createdAt                  DateTime                   @default(now())
+  updatedAt                  DateTime                   @updatedAt
+  telemetry                  DeviceTelemetry[]
+  commandTargets             CommandTarget[]
+  playbackSessions           PlaybackSession[]
+  playbackEvents             PlaybackEvent[]
+  errors                     DeviceError[]
+  enrollmentRequests         DeviceEnrollmentRequest[]
+
+  @@index([platform])
+  @@index([status])
+  @@index([lastSeenAt])
+  @@index([credentialExpiresAt])
+}
+
+model DeviceEnrollmentRequest {
+  id                    String                 @id @default(uuid()) @db.Uuid
+  deviceUuid            String                 @unique
+  platform              DevicePlatform
+  manufacturer          String?
+  model                 String?
+  osVersion             String?
+  appVersion            String?
+  appVersionCode        Int?
+  capabilities          Json?
+  status                DeviceEnrollmentStatus @default(PENDING)
+  deviceId              String?                @db.Uuid
+  reviewedByAdminUserId String?                @db.Uuid
+  reviewedAt            DateTime?
+  rejectionReason       String?
+  requestIpAddress      String?
+  lastRequestedAt       DateTime               @default(now())
+  createdAt             DateTime               @default(now())
+  updatedAt             DateTime               @updatedAt
+  device                Device?                @relation(fields: [deviceId], references: [id], onDelete: SetNull)
+
+  @@index([status, lastRequestedAt])
+  @@index([platform])
+  @@index([reviewedByAdminUserId])
+}
+
+model DeviceTelemetry {
+  id                   String   @id @default(uuid()) @db.Uuid
+  deviceId             String   @db.Uuid
+  currentVideoId       String?  @db.Uuid
+  playerState          String?
+  playbackPositionMs   Int?
+  cacheUsedBytes       BigInt?
+  cacheLimitBytes      BigInt?
+  freeStorageBytes     BigInt?
+  memoryAvailableBytes BigInt?
+  networkData          Json?
+  volume               Int?
+  muted                Boolean?
+  capturedAt           DateTime
+  device               Device   @relation(fields: [deviceId], references: [id], onDelete: Cascade)
+  currentVideo         Video?   @relation(fields: [currentVideoId], references: [id], onDelete: SetNull)
+
+  @@index([deviceId, capturedAt])
+}
+
+model Video {
+  id                    String            @id @default(uuid()) @db.Uuid
+  titleUz               String?
+  titleRu               String?
+  titleEn               String
+  descriptionUz         String?
+  descriptionRu         String?
+  descriptionEn         String?
+  durationMs            Int?
+  sourceFilename        String?
+  sourceObjectKey       String?
+  sourceContentType     String?
+  sourceSizeBytes       BigInt?
+  sourceChecksumSha256  String?
+  uploadMultipartId     String?
+  uploadPartSizeBytes   Int?
+  uploadExpiresAt       DateTime?
+  status                VideoStatus       @default(UPLOADING)
+  autoplayEnabled       Boolean           @default(true)
+  publishedAt           DateTime?
+  expiresAt             DateTime?
+  uploadCompletedAt     DateTime?
+  processingQueuedAt    DateTime?
+  processingStartedAt   DateTime?
+  processingCompletedAt DateTime?
+  processingError       String?
+  createdAt             DateTime          @default(now())
+  updatedAt             DateTime          @updatedAt
+  deletedAt             DateTime?
+  renditions            VideoRendition[]
+  thumbnails            Thumbnail[]
+  audioTracks           AudioTrack[]
+  categories            VideoCategory[]
+  schedules             VideoSchedule[]
+  broadcastEvents       BroadcastEvent[]
+  telemetry             DeviceTelemetry[]
+  playbackSessions      PlaybackSession[]
+  playbackEvents        PlaybackEvent[]
+  errors                DeviceError[]
+
+  @@index([status, publishedAt])
+  @@index([deletedAt])
+  @@index([status, uploadExpiresAt])
+}
+
+model VideoRendition {
+  id                String  @id @default(uuid()) @db.Uuid
+  videoId           String  @db.Uuid
+  resolution        String
+  width             Int
+  height            Int
+  bitrate           Int
+  videoCodec        String
+  audioCodec        String
+  playlistObjectKey String
+  sizeBytes         BigInt?
+  processingStatus  String
+  video             Video   @relation(fields: [videoId], references: [id], onDelete: Cascade)
+
+  @@index([videoId])
+}
+
+model Thumbnail {
+  id        String @id @default(uuid()) @db.Uuid
+  videoId   String @db.Uuid
+  type      String
+  objectKey String
+  width     Int?
+  height    Int?
+  video     Video  @relation(fields: [videoId], references: [id], onDelete: Cascade)
+
+  @@index([videoId])
+}
+
+model AudioTrack {
+  id          String  @id @default(uuid()) @db.Uuid
+  videoId     String  @db.Uuid
+  language    String
+  label       String
+  sourceIndex Int
+  isDefault   Boolean @default(false)
+  video       Video   @relation(fields: [videoId], references: [id], onDelete: Cascade)
+
+  @@index([videoId])
+}
+
+model Category {
+  id        String          @id @default(uuid()) @db.Uuid
+  nameUz    String?
+  nameRu    String?
+  nameEn    String
+  sortOrder Int             @default(0)
+  isVisible Boolean         @default(true)
+  videos    VideoCategory[]
+
+  @@index([isVisible, sortOrder])
+}
+
+model VideoCategory {
+  videoId    String   @db.Uuid
+  categoryId String   @db.Uuid
+  video      Video    @relation(fields: [videoId], references: [id], onDelete: Cascade)
+  category   Category @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+
+  @@id([videoId, categoryId])
+  @@index([categoryId])
+}
+
+model VideoSchedule {
+  id         String    @id @default(uuid()) @db.Uuid
+  videoId    String    @db.Uuid
+  daysOfWeek Int[]
+  timeOfDay  String
+  isActive   Boolean   @default(true)
+  createdBy  String?   @db.Uuid
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+  video      Video     @relation(fields: [videoId], references: [id], onDelete: Cascade)
+  creator    AdminUser? @relation(fields: [createdBy], references: [id], onDelete: SetNull)
+  broadcastEvents BroadcastEvent[]
+
+  @@index([videoId])
+  @@index([isActive])
+}
+
+model BroadcastEvent {
+  id               String                 @id @default(uuid()) @db.Uuid
+  videoId          String                 @db.Uuid
+  triggerSource    BroadcastTriggerSource
+  scheduleId       String?                @db.Uuid
+  triggeredAt      DateTime               @default(now())
+  triggeredBy      String?                @db.Uuid
+  video            Video                  @relation(fields: [videoId], references: [id], onDelete: Cascade)
+  schedule         VideoSchedule?         @relation(fields: [scheduleId], references: [id], onDelete: SetNull)
+  triggeredByAdmin AdminUser?             @relation(fields: [triggeredBy], references: [id], onDelete: SetNull)
+  playbackSessions PlaybackSession[]
+
+  @@index([triggeredAt])
+  @@index([videoId, triggeredAt])
+  @@index([scheduleId, triggeredAt])
+}
+
+model DeviceCommand {
+  id             String          @id @default(uuid()) @db.Uuid
+  commandType    String
+  payload        Json
+  idempotencyKey String          @unique
+  priority       Int             @default(0)
+  expiresAt      DateTime
+  status         CommandStatus   @default(PENDING)
+  createdBy      String?         @db.Uuid
+  createdAt      DateTime        @default(now())
+  creator        AdminUser?      @relation(fields: [createdBy], references: [id], onDelete: SetNull)
+  targets        CommandTarget[]
+
+  @@index([status, expiresAt])
+  @@index([createdAt])
+}
+
+model CommandTarget {
+  id           String        @id @default(uuid()) @db.Uuid
+  commandId    String        @db.Uuid
+  deviceId     String        @db.Uuid
+  status       CommandStatus @default(PENDING)
+  dispatchedAt DateTime?
+  receivedAt   DateTime?
+  completedAt  DateTime?
+  result       Json?
+  error        Json?
+  command      DeviceCommand @relation(fields: [commandId], references: [id], onDelete: Cascade)
+  device       Device        @relation(fields: [deviceId], references: [id], onDelete: Cascade)
+
+  @@unique([commandId, deviceId])
+  @@index([deviceId, status])
+}
+
+model PlaybackSession {
+  id                String          @id @default(uuid()) @db.Uuid
+  deviceId          String          @db.Uuid
+  videoId           String          @db.Uuid
+  broadcastEventId  String?         @db.Uuid
+  startedAt         DateTime
+  endedAt           DateTime?
+  maximumPositionMs Int             @default(0)
+  watchedPercentage Int             @default(0)
+  countedAsView     Boolean         @default(false)
+  completed         Boolean         @default(false)
+  startupTimeMs     Int?
+  device            Device          @relation(fields: [deviceId], references: [id], onDelete: Cascade)
+  video             Video           @relation(fields: [videoId], references: [id], onDelete: Cascade)
+  broadcastEvent    BroadcastEvent? @relation(fields: [broadcastEventId], references: [id], onDelete: SetNull)
+  events            PlaybackEvent[]
+
+  @@index([deviceId, startedAt])
+  @@index([videoId, startedAt])
+  @@index([broadcastEventId, startedAt])
+  @@index([deviceId, videoId, startedAt])
+}
+
+model PlaybackEvent {
+  id                String           @id @default(uuid()) @db.Uuid
+  playbackSessionId String?          @db.Uuid
+  deviceId          String           @db.Uuid
+  videoId           String           @db.Uuid
+  type              String
+  positionMs        Int?
+  details           Json?
+  occurredAt        DateTime
+  playbackSession   PlaybackSession? @relation(fields: [playbackSessionId], references: [id], onDelete: SetNull)
+  device            Device           @relation(fields: [deviceId], references: [id], onDelete: Cascade)
+  video             Video            @relation(fields: [videoId], references: [id], onDelete: Cascade)
+
+  @@index([deviceId, occurredAt])
+  @@index([videoId, occurredAt])
+  @@index([playbackSessionId, occurredAt])
+}
+
+model DeviceError {
+  id               String    @id @default(uuid()) @db.Uuid
+  deviceId         String    @db.Uuid
+  videoId          String?   @db.Uuid
+  severity         String
+  code             String
+  message          String
+  technicalDetails Json?
+  appVersion       String?
+  occurredAt       DateTime
+  resolvedAt       DateTime?
+  device           Device    @relation(fields: [deviceId], references: [id], onDelete: Cascade)
+  video            Video?    @relation(fields: [videoId], references: [id], onDelete: SetNull)
+
+  @@index([deviceId, occurredAt])
+  @@index([severity, occurredAt])
+}
+
+model DailyAnalyticsAggregate {
+  date                      DateTime @id
+  totalSessions             Int      @default(0)
+  completedSessions         Int      @default(0)
+  totalViews                Int      @default(0)
+  totalEvents               Int      @default(0)
+  uniqueDevices             Int      @default(0)
+  uniqueVideos              Int      @default(0)
+  averageWatchedPercentage  Float    @default(0)
+  averageStartupTimeMs      Float?
+  totalErrors               Int      @default(0)
+  resolvedErrors            Int      @default(0)
+  uniqueErrorDevices        Int      @default(0)
+  topVideos                 Json?
+  topDevices                Json?
+  eventTypeCounts           Json?
+  errorSeverityCounts       Json?
+  topErrorCodes             Json?
+  createdAt                 DateTime @default(now())
+  updatedAt                 DateTime @updatedAt
+
+  @@map("daily_analytics_aggregates")
+}
+
+model AppRelease {
+  id                      String         @id @default(uuid()) @db.Uuid
+  platform                DevicePlatform
+  versionName             String
+  versionCode             Int
+  objectKey               String
+  checksum                String
+  signatureInfo           Json?
+  minimumSupportedVersion String?
+  mandatory               Boolean        @default(false)
+  rolloutPercentage       Int            @default(0)
+  status                  ReleaseStatus  @default(DRAFT)
+  publishedAt             DateTime?
+  createdAt               DateTime       @default(now())
+
+  @@unique([platform, versionCode])
+  @@index([platform, status])
+}

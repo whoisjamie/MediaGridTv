@@ -1,0 +1,11 @@
+node_modules
+.turbo
+dist
+build
+coverage
+apps/tv-android/.gradle
+apps/tv-android/app/build
+bun.lock
+.env
+.env.*
+.env.example

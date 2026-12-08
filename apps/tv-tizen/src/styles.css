@@ -1,0 +1,279 @@
+:root {
+  --bg-app: #05070c;
+  --bg-surface: #101b2e;
+  --bg-inset: #0a111e;
+  --border-subtle: #1e2c44;
+  --border-strong: #2c4066;
+  --text-hi: #f3f7fc;
+  --text-mid: #aebed4;
+  --text-low: #7488a6;
+  --accent: #18a8d6;
+  --accent-bright: #34c2ec;
+  --accent-tint: rgba(24, 168, 214, 0.22);
+  --online: #35d6a0;
+
+  background: var(--bg-app);
+  color: var(--text-hi);
+  color-scheme: dark;
+  font-family:
+    "IBM Plex Sans",
+    ui-sans-serif,
+    system-ui,
+    -apple-system,
+    sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+}
+
+.tvShell {
+  background: radial-gradient(120% 100% at 50% 30%, #101b30 0%, #070b13 65%);
+  display: grid;
+  gap: 32px;
+  grid-template-rows: auto 1fr;
+  min-height: 100vh;
+  padding: 4vw 5vw;
+  position: relative;
+}
+
+.tvBrand {
+  align-items: center;
+  display: flex;
+  gap: 18px;
+}
+
+.connectionPill {
+  background: var(--bg-inset);
+  border: 1px solid var(--border-subtle);
+  border-radius: 999px;
+  color: var(--text-low);
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  margin-left: auto;
+  padding: 8px 18px;
+  text-transform: uppercase;
+}
+
+.connectionPill[data-status="running"] {
+  border-color: var(--online);
+  color: var(--online);
+}
+
+.tvBrandName {
+  color: var(--text-hi);
+  display: block;
+  font-size: 44px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1;
+}
+
+.tvBrandTag {
+  color: var(--text-low);
+  display: block;
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0.24em;
+  margin-top: 8px;
+}
+
+h1 {
+  font-size: 34px;
+  font-weight: 600;
+  line-height: 1.1;
+  margin: 0 0 26px;
+}
+
+p {
+  color: var(--text-mid);
+  font-size: 20px;
+}
+
+.statusPanel {
+  background: rgba(16, 27, 46, 0.55);
+  border: 1px solid var(--border-subtle);
+  border-radius: 18px;
+  max-width: 960px;
+  outline: none;
+  padding: 40px;
+  width: min(960px, 100%);
+}
+
+.statusPanel:focus-visible {
+  border-color: var(--accent);
+  outline: 4px solid var(--accent-bright);
+  outline-offset: 8px;
+}
+
+.eyebrow {
+  color: var(--accent-bright);
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  margin: 0 0 14px;
+  text-transform: uppercase;
+}
+
+.statusGrid {
+  display: grid;
+  gap: 14px;
+  grid-template-columns: repeat(2, minmax(260px, 1fr));
+  margin: 0;
+}
+
+.statusGrid div {
+  background: var(--bg-inset);
+  border: 1px solid var(--border-subtle);
+  border-radius: 12px;
+  box-sizing: border-box;
+  min-height: 104px;
+  min-width: 0;
+  padding: 20px 22px;
+}
+
+dt {
+  color: var(--text-low);
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  margin-bottom: 12px;
+  text-transform: uppercase;
+}
+
+dd {
+  color: var(--text-hi);
+  font-size: 22px;
+  font-weight: 600;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.notice {
+  color: var(--text-low);
+  font-size: 17px;
+  line-height: 1.5;
+  margin: 28px 0 0;
+  max-width: 760px;
+}
+
+.noticeError {
+  color: #f2637d;
+}
+
+.homeScreen {
+  min-width: 0;
+}
+
+.homeGrid {
+  display: grid;
+  gap: 22px;
+  grid-template-columns: repeat(4, 1fr);
+  outline: none;
+}
+
+.videoTile {
+  background: var(--bg-surface);
+  border: 2px solid var(--border-subtle);
+  border-radius: 14px;
+  color: var(--text-hi);
+  cursor: pointer;
+  display: grid;
+  font: inherit;
+  gap: 12px;
+  padding: 0;
+  text-align: left;
+}
+
+.videoTileFocused,
+.videoTile:focus-visible {
+  border-color: var(--accent-bright);
+  outline: none;
+}
+
+.videoTileThumb {
+  aspect-ratio: 16 / 9;
+  background: var(--bg-inset);
+  border-radius: 12px 12px 0 0;
+  display: block;
+  overflow: hidden;
+}
+
+.videoTileThumb img {
+  display: block;
+  height: 100%;
+  object-fit: cover;
+  width: 100%;
+}
+
+.videoTileThumbFallback {
+  background: linear-gradient(135deg, var(--bg-inset), var(--border-subtle));
+  display: block;
+  height: 100%;
+  width: 100%;
+}
+
+.videoTileTitle {
+  color: var(--text-hi);
+  font-size: 18px;
+  font-weight: 600;
+  padding: 0 16px 16px;
+}
+
+.playerOverlay {
+  align-self: end;
+  z-index: 5;
+}
+
+.broadcastOverlay {
+  align-items: center;
+  background: rgba(5, 7, 12, 0.92);
+  display: grid;
+  height: 100%;
+  inset: 0;
+  justify-items: center;
+  position: fixed;
+  z-index: 999;
+}
+
+.countdownNumber {
+  color: var(--accent-bright);
+  font-size: 160px;
+  font-weight: 700;
+  line-height: 1;
+  margin: 0;
+}
+
+@media (max-width: 900px) {
+  .homeGrid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 720px) {
+  h1 {
+    font-size: 28px;
+  }
+
+  .tvBrandName {
+    font-size: 34px;
+  }
+
+  .statusPanel {
+    padding: 26px;
+  }
+
+  .statusGrid {
+    grid-template-columns: 1fr;
+  }
+}

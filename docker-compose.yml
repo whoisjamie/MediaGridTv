@@ -1,0 +1,65 @@
+services:
+  postgres:
+    image: postgres:17-alpine
+    container_name: mediagrid-postgres
+    environment:
+      POSTGRES_DB: mediagrid
+      POSTGRES_USER: mediagrid
+      POSTGRES_PASSWORD: mediagrid_dev_password
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U mediagrid -d mediagrid"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    container_name: mediagrid-redis
+    command: ["redis-server", "--appendonly", "yes"]
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  seaweedfs:
+    image: chrislusf/seaweedfs:4.38
+    container_name: mediagrid-seaweedfs
+    command: "server -s3 -dir=/data -volume.max=0"
+    ports:
+      - "8333:8333"
+      - "8888:8888"
+      - "9333:9333"
+    volumes:
+      - seaweedfs-data:/data
+    healthcheck:
+      # 127.0.0.1, not localhost: SeaweedFS 4.x does not listen on IPv6 and the
+      # container resolves localhost to ::1, so the check would always fail.
+      test: ["CMD", "wget", "-q", "-O", "-", "http://127.0.0.1:9333/cluster/status"]
+      interval: 15s
+      timeout: 5s
+      retries: 8
+
+  nginx:
+    image: nginx:1.27-alpine
+    container_name: mediagrid-nginx
+    profiles: ["edge"]
+    ports:
+      - "8080:80"
+    volumes:
+      - ./infrastructure/nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+    depends_on:
+      - seaweedfs
+
+volumes:
+  postgres-data:
+  redis-data:
+  seaweedfs-data:

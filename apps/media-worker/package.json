@@ -1,0 +1,21 @@
+{
+  "name": "@mediagrid/media-worker",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "bun --watch src/worker.ts",
+    "start": "bun src/worker.ts",
+    "build": "node ../../node_modules/typescript/bin/tsc -p tsconfig.json",
+    "typecheck": "node ../../node_modules/typescript/bin/tsc -p tsconfig.json",
+    "test": "node ../../node_modules/vitest/vitest.mjs run --passWithNoTests",
+    "test:integration": "node ../../node_modules/vitest/vitest.mjs run --passWithNoTests"
+  },
+  "dependencies": {
+    "@mediagrid/configuration": "workspace:*",
+    "@mediagrid/database": "workspace:*",
+    "@mediagrid/media-contracts": "workspace:*",
+    "@mediagrid/storage": "workspace:*",
+    "bullmq": "latest"
+  }
+}
